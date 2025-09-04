@@ -4,13 +4,8 @@ from datetime import date
 
 os.environ['SPARK_HOME'] = 'C:\\Users\\chenq\\Spark\\spark-4.0.0-bin-hadoop3'
 os.environ['PYSPARK_PYTHON'] = 'C:\\Users\\chenq\\PycharmProjects\\PythonProject\\.venv\\Scripts\\python.exe'
+spark = SparkSession.builder.appName("Local Spark Test").master("local[*]").getOrCreate()
 
-spark = SparkSession.builder \
-    .appName("Local Spark Test") \
-    .master("local[*]") \
-    .getOrCreate()
-
-# 测试数据
 data = [("James", "Smith", "USA", "CA"),
         ("Michael", "Rose", "USA", "NY"),
         ("Robert", "Williams", "USA", "CA"),
