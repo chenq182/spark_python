@@ -27,3 +27,5 @@ df: DataFrame = spark.createDataFrame([
 
 df.show()
 df.printSchema()
+
+spark.stop()
