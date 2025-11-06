@@ -1,23 +1,24 @@
-import os
-from pyspark.sql import SparkSession, Row, DataFrame
+from pyspark.sql import SparkSession, Row, DataFrame, Window
 from datetime import date
 
-os.environ['SPARK_HOME'] = 'C:\\Users\\chenq\\Spark\\spark-4.0.0-bin-hadoop3'
-os.environ['PYSPARK_PYTHON'] = 'C:\\Users\\chenq\\PycharmProjects\\PythonProject\\.venv\\Scripts\\python.exe'
-spark = SparkSession.builder.appName("Local Spark Test").master("local[*]").getOrCreate()
+from pyspark.sql import functions as F
 
-data = [("James", "Smith", "USA", "CA"),
-        ("Michael", "Rose", "USA", "NY"),
-        ("Robert", "Williams", "USA", "CA"),
-        ("Maria", "Jones", "USA", "FL")]
-columns = ["First Name", "Last Name", "Country", "State"]
+spark = SparkSession.builder.appName("Local Spark Test") \
+    .master("spark://106.75.249.107:7077").getOrCreate()
+
+
+data = [("James", "Smith", "USA", "CA", 92),
+        ("Michael", "Rose", "USA", "NY", 93),
+        ("Robert", "Williams", "USA", "NY", 90),
+        ("Maria", "Jones", "USA", "FL", 95)]
+columns = ["First Name", "Last Name", "Country", "State", "Score"]
 df1 = spark.createDataFrame(data, schema=columns)
-df1 = df1.filter(df1['First Name'].contains("Robert")).cache()
-df1.show()
-
 df2 = spark.createDataFrame(data[:2], schema=columns)
 df1.join(df2, df1['First Name'] == df2['First Name'], 'leftsemi').show()
-
+df1.groupby("Country").pivot("State").agg(F.countDistinct(F.col("First Name"), F.col("Last Name"))).show()
+window_spec = Window.partitionBy("State").orderBy("State")
+df1.withColumn("max", F.max("Score").over(window_spec)) \
+    .withColumn("min", F.min("Score").over(window_spec)).show()
 
 df: DataFrame = spark.createDataFrame([
     Row(a=1, b=2., c='string1', d=date(2000, 1, 1)),
@@ -27,5 +28,6 @@ df: DataFrame = spark.createDataFrame([
 
 df.show()
 df.printSchema()
+
 
 spark.stop()
